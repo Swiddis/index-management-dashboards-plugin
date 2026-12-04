@@ -70,7 +70,7 @@ export default class TransformSettings extends Component<TransformSettingsProps,
       return Object.keys(aggregationsShown).map((key, index) => {
         let aggregationType = Object.keys(aggregationsShown[key])[0];
         let sourceField = "";
-        if (aggregationType != TRANSFORM_AGG_TYPE.scripted_metric) {
+        if (aggregationType != TRANSFORM_AGG_TYPE.scripted_metric && aggregationType != TRANSFORM_AGG_TYPE.ppl) {
           sourceField = aggregationsShown[key][aggregationType].field;
         } else {
           sourceField = key;

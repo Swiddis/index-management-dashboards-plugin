@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { isPplAggregation, stripPplAggregations, validatePplCall } from "./ppl";
+import { isPplAggregation, previewBody, stripPplAggregations, validatePplCall } from "./ppl";
 
 describe("validatePplCall", () => {
   it.each(["sum(bytes / 1024)", "avg(abs(x))", "dc(lower(host))", "distinct_count(a)", "max(a > b)", "sum(if(status >= 500, 1, 0))"])(
@@ -36,5 +36,22 @@ describe("pplAggregations", () => {
   it("strips ppl aggregations and leaves the input untouched", () => {
     expect(stripPplAggregations(aggs)).toEqual({ s: { sum: { field: "a" } } });
     expect(Object.keys(aggs)).toEqual(["s", "p"]);
+  });
+});
+
+describe("previewBody", () => {
+  const t = (aggregations: any) => ({ transform: { groups: [{ terms: {} }], aggregations } });
+
+  it("returns the transform unchanged without ppl aggregations", () => {
+    const body = t({ s: { sum: { field: "a" } } });
+    expect(previewBody(body)).toBe(body);
+  });
+
+  it("drops ppl aggregations from the preview request", () => {
+    expect(previewBody(t({ s: { sum: { field: "a" } }, p: { ppl: "sum(b)" } }))).toEqual(t({ s: { sum: { field: "a" } } }));
+  });
+
+  it("returns null when only ppl aggregations are left, so there is nothing to preview", () => {
+    expect(previewBody(t({ p: { ppl: "sum(b)" } }))).toBeNull();
   });
 });

@@ -669,6 +669,7 @@ export interface TransformAggItem {
   value_count?: { field: string };
   percentiles?: { field: string; percents: number[] };
   scripted_metric?: object;
+  ppl?: string;
 }
 
 export enum TRANSFORM_AGG_TYPE {
@@ -679,6 +680,7 @@ export enum TRANSFORM_AGG_TYPE {
   value_count = "value_count",
   percentiles = "percentiles",
   scripted_metric = "scripted_metric",
+  ppl = "ppl",
   terms = "terms",
   histogram = "histogram",
   date_histogram = "date_histogram",

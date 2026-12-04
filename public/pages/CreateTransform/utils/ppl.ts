@@ -29,3 +29,11 @@ export const isPplAggregation = (agg: any): boolean => !!agg && typeof agg.ppl =
 // Preview (_plugins/_transform/_preview) does not resolve `ppl` metrics, so they are left out of preview requests.
 export const stripPplAggregations = (aggregations: { [name: string]: any }): { [name: string]: any } =>
   Object.fromEntries(Object.entries(aggregations || {}).filter(([, agg]) => !isPplAggregation(agg)));
+
+// Returns the body to send to preview, or null when only ppl aggregations are defined and there is nothing to preview.
+export const previewBody = (body: any): any => {
+  const aggregations = body?.transform?.aggregations || {};
+  if (!Object.values(aggregations).some(isPplAggregation)) return body;
+  const remaining = stripPplAggregations(aggregations);
+  return Object.keys(remaining).length ? { ...body, transform: { ...body.transform, aggregations: remaining } } : null;
+};

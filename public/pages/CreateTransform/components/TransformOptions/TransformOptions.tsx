@@ -19,6 +19,7 @@ import { GROUP_TYPES, TRANSFORM_AGG_TYPE, TransformAggItem, TransformGroupItem }
 import HistogramPanel from "./Panels/HistogramPanel";
 import PercentilePanel from "./Panels/PercentilePanel";
 import ScriptedMetricsPanel from "./Panels/ScriptedMetricsPanel";
+import PplMetricPanel from "./Panels/PplMetricPanel";
 import DateHistogramPanel from "./Panels/DateHistogramPanel";
 import { IntervalType } from "../../../../utils/constants";
 
@@ -170,6 +171,10 @@ export default function TransformOptions({
           name: "Aggregate by scripted metrics",
           panel: 3,
         },
+        {
+          name: "Aggregate by PPL expression",
+          panel: 4,
+        },
       ],
     },
     {
@@ -197,6 +202,18 @@ export default function TransformOptions({
       width: 0.4 * window.innerWidth,
       content: (
         <ScriptedMetricsPanel
+          name={name}
+          aggSelection={aggSelection}
+          handleAggSelectionChange={handleAggSelectionChange}
+          closePopover={closePopover}
+        />
+      ),
+    },
+    {
+      id: 4,
+      title: "Back",
+      content: (
+        <PplMetricPanel
           name={name}
           aggSelection={aggSelection}
           handleAggSelectionChange={handleAggSelectionChange}

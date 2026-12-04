@@ -25,6 +25,7 @@ import { getErrorMessage } from "../../../../utils/helpers";
 import { DefaultSampleDataSize, EMPTY_TRANSFORM } from "../../utils/constants";
 import SpecifyScheduleStep from "../SpecifyScheduleStep";
 import ReviewAndCreateStep from "../ReviewAndCreateStep";
+import { previewBody } from "../../utils/ppl";
 import { compareFieldItem, createdTransformToastMessage, isGroupBy, parseFieldOptions } from "../../utils/helpers";
 import { CoreServicesContext } from "../../../../components/core_services";
 import {
@@ -194,7 +195,13 @@ export class CreateTransformForm extends Component<CreateTransformFormProps, Cre
   previewTransform = async (transform: any): Promise<boolean> => {
     try {
       const { transformService } = this.props;
-      const previewResponse = await transformService.previewTransform(transform);
+      // ppl metrics are only resolved by the PUT, so they are left out of the preview
+      const body = previewBody(transform);
+      if (body === null) {
+        this.setState({ previewTransform: [] });
+        return true;
+      }
+      const previewResponse = await transformService.previewTransform(body);
       if (previewResponse.ok) {
         this.setState({ previewTransform: previewResponse.response.documents });
         return true;
